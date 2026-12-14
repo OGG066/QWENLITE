@@ -919,7 +919,13 @@ def f_net_tool(a):
     return _net_doctor(bool(a.get("fix")))
 
 def f_wifi_scan(a):
-    return _wifi_scan()
+    out = _wifi_scan()
+    # macOS SSID'leri <redacted> dondurur; modele guvenilir bir sayi ver ki uydurmasin
+    nets = sum(1 for l in out.splitlines() if "<redacted>" in l) or \
+           sum(1 for l in out.splitlines() if re.search(r"SSID\s*:", l))
+    if nets:
+        out = f"[wifi_scan: {nets} ag bulundu (asagidaki detay; ag adlari gizli olabilir)]\n" + out
+    return out
 
 def f_net_scan(a):
     return _net_scan()
